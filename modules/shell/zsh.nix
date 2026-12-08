@@ -18,6 +18,7 @@
       t = "tmux";
       l = "ls -lha";
       hm = "home-manager";
+      ":q" = "exit";
     };
 
     # The two halves of this option are ordered deliberately. Powerlevel10k's
