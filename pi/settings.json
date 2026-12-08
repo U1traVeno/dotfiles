@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.3.0",
+  "lastChangelogVersion": "1.6.0",
   "theme": "dark",
   "defaultProvider": "qiniu",
   "defaultModel": "deepseek/deepseek-v4.1-flash",
@@ -18,14 +18,17 @@
     "qiniu/moonshotai/kimi-k3",
     "qiniu/z-ai/glm-5.3",
     "opencode-go/mimo-v2.6-pro",
-    "opencode-go/step-5-preview-free",
-    "opencode-go/longcat-2.5-preview-free",
-    "opencode-go/beam-free"
+    "opencode-go/beam-free",
+    "deepseek/deepseek-flash"
   ],
   "retry": {
     "enabled": true,
     "maxRetries": 10,
     "baseDelayMs": 5000,
     "maxAgentDelayMs": 60000
+  },
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.44.0",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.4.4"
   }
 }
