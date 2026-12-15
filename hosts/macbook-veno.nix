@@ -49,6 +49,7 @@
     ../modules/packages/rust.nix
     ../modules/packages/cli.nix
     ../modules/packages/media.nix
+    ../modules/packages/security.nix
   ];
 
   home = {
@@ -68,7 +69,7 @@
       hugo
       imagemagick
       ncdu
-      nmap
+      # nmap moved to security.nix together with the rest of the toolkit.
       # Reads this Mac's clipboard image for clipbridge (see below).
       pngpaste
       tmuxai
@@ -83,6 +84,16 @@
     # modules/packages/rust.nix.
     sessionPath = [
       "$HOME/.cargo/bin"
+      # strix installs itself with `curl -sSL https://strix.ai/install | bash`
+      # and self-updates with `strix --update`, so like cargo it owns its own
+      # directory and Nix only puts it on PATH. Deliberately not packaged here:
+      # upstream releases a PyInstaller binary every few days, and a Nix
+      # derivation would need re-hashing on each one for no benefit.
+      #
+      # The installer tries to append `export PATH=$HOME/.strix/bin:$PATH` to
+      # ~/.zshrc, which is a Home Manager symlink; its `[[ -w $config_file ]]`
+      # guard fails and it skips the write, so the two never fight.
+      "$HOME/.strix/bin"
       # Homebrew's zip is keg-only, and /etc/paths.d/homebrew only covers
       # /opt/homebrew/bin.
       "/opt/homebrew/opt/zip/bin"
