@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 # Home configuration for a fresh WSL2 Fedora 45 installation (x86_64-linux).
 #
 # WSL2 is driven directly from a Windows terminal emulator rather than as a
@@ -129,6 +129,41 @@ let
       esac
     '';
   };
+
+  # User-level OpenSSH daemon managed purely through Nix/Home Manager (no dnf
+  # openssh-server required). Listens on loopback port 2222 so it never collides
+  # with Windows' own sshd on port 22 and can be reached from remote clients via
+  # ProxyJump through the Windows host using WSL2 localhostForwarding.
+  sshdConfig = pkgs.writeText "wsl-sshd-config" ''
+    Port 2222
+    ListenAddress 127.0.0.1
+    HostKey ${config.home.homeDirectory}/.config/sshd/ssh_host_ed25519_key
+    AuthorizedKeysFile ${config.home.homeDirectory}/.ssh/authorized_keys
+    PidFile none
+    UsePAM no
+    UseDNS no
+    PubkeyAuthentication yes
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    AllowTcpForwarding yes
+    PrintMotd no
+    AcceptEnv LANG LC_*
+    Subsystem sftp ${pkgs.openssh}/libexec/sftp-server
+  '';
+
+  sshdHostKeygen = pkgs.writeShellApplication {
+    name = "wsl-sshd-keygen";
+    runtimeInputs = [ pkgs.coreutils pkgs.openssh ];
+    text = ''
+      dir="$HOME/.config/sshd"
+      key="$dir/ssh_host_ed25519_key"
+      mkdir -p "$dir"
+      chmod 700 "$dir"
+      if [ ! -f "$key" ]; then
+        ssh-keygen -t ed25519 -N "" -f "$key"
+      fi
+    '';
+  };
 in
 {
   imports = [
@@ -179,6 +214,22 @@ in
 
   # yazi itself comes from modules/packages/modern-tui.nix.
   xdg.configFile."yazi/yazi.toml".source = ../config/yazi/yazi.toml;
+
+  systemd.user.services.sshd = {
+    Unit = {
+      Description = "User OpenSSH daemon for WSL2 access";
+      After = [ "network.target" ];
+    };
+
+    Service = {
+      ExecStartPre = lib.getExe sshdHostKeygen;
+      ExecStart = "${pkgs.openssh}/bin/sshd -D -e -f ${sshdConfig}";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+
+    Install.WantedBy = [ "default.target" ];
+  };
 
   programs.home-manager.enable = true;
 }
