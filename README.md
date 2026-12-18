@@ -1,13 +1,58 @@
 # dotfiles
 
-Home Manager configuration for U1traVeno's development environments.
+Home Manager configuration for U1traVeno's development environments:
 
-`veno@headless` is the shared home for every headless x86_64 Linux machine: the
-Fedora ThinkPad and the RHEL 9 VM use the same configuration.
+- `veno@headless` — shared home for headless `x86_64-linux` hosts (the Fedora
+  ThinkPad and the RHEL 9 VM)
+- `veno@wsl` — home for WSL2 Fedora 45 (`x86_64-linux`)
+- `veno@macbook` — home for the Apple Silicon MacBook (`aarch64-darwin`)
 
 ```bash
-home-manager switch --flake '.#veno@headless'
+home-manager switch --flake '.#<user>@<host>'
 ```
+
+## Bootstrap a fresh WSL2 Fedora 45
+
+On a fresh Fedora 45 WSL2 instance (default user `veno`, systemd enabled in
+`/etc/wsl.conf`):
+
+1. Install minimal prerequisites if not already present:
+
+   ```bash
+   sudo dnf install -y curl git tar xz
+   ```
+
+2. Install Nix in multi-user mode (WSL2's kernel runs without SELinux, so the
+   standard `--daemon` installer works directly), then open a new shell:
+
+   ```bash
+   bash <(curl -L https://nixos.org/nix/install) --daemon
+   ```
+
+3. Enable flakes for your user:
+
+   ```bash
+   mkdir -p ~/.config/nix
+   echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
+   ```
+
+4. Clone to `~/dotfiles`:
+
+   ```bash
+   git clone https://github.com/U1traVeno/dotfiles.git ~/dotfiles
+   ```
+
+5. First activation (`-b bak` renames Fedora's default `~/.bashrc` and
+   `~/.bash_profile` instead of aborting):
+
+   ```bash
+   nix run github:nix-community/home-manager -- switch --flake ~/dotfiles#veno@wsl -b bak
+   ```
+
+Afterwards, interactive bash hands over to the Nix-installed zsh without `chsh`
+(escape hatch: `NO_EXEC_ZSH=1 bash -l`). Local tmux uses `Ctrl-Space` so
+`Ctrl-b` reaches nested SSH sessions to `veno@headless`, and `xclip` bridges
+UTF-8 text and PNG images to the Windows clipboard via WSL interop.
 
 ## Bootstrap a fresh Linux
 

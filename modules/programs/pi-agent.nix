@@ -1,12 +1,7 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, homeConfiguration, ... }:
 
 let
   dotfilesDir = "${config.home.homeDirectory}/dotfiles";
-  homeConfiguration =
-    if pkgs.stdenv.hostPlatform.isDarwin then
-      "veno@macbook"
-    else
-      "veno@headless";
 in
 {
   home.packages = [

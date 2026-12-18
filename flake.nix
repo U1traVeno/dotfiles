@@ -29,15 +29,9 @@
           system = "x86_64-linux";
           module = ./hosts/headless-veno.nix;
         };
-        # The two hermes-* homes are planned for removal; the accounts are no
-        # longer in use. Do not build new things on them.
-        "hermes-fp@headless" = {
+        "veno@wsl" = {
           system = "x86_64-linux";
-          module = ./hosts/headless-hermes.nix;
-        };
-        "hermes-d@headless" = {
-          system = "x86_64-linux";
-          module = ./hosts/headless-hermes-d.nix;
+          module = ./hosts/wsl-veno.nix;
         };
         "veno@macbook" = {
           system = "aarch64-darwin";
@@ -57,13 +51,14 @@
         ];
       };
 
-      mkHome = system: module: home-manager.lib.homeManagerConfiguration {
+      mkHome = name: system: module: home-manager.lib.homeManagerConfiguration {
         pkgs = pkgsFor system;
+        extraSpecialArgs = { homeConfiguration = name; };
         modules = [ module ];
       };
     in {
       homeConfigurations =
-        builtins.mapAttrs (_: h: mkHome h.system h.module) hosts;
+        builtins.mapAttrs (name: h: mkHome name h.system h.module) hosts;
 
       # Exposes each home as a flake check, which is what gives `nix flake
       # check --all-systems` something to validate and provides a stable

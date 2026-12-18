@@ -5,7 +5,6 @@
     # because it is agent tooling, and because hosts that use the GUI build
     # instead should not pick it up with the generic TUI group.
     cc-switch-cli
-    hermes-agent
     opencode
   ];
 }
